@@ -20,10 +20,6 @@ from sklearn.tree import DecisionTreeClassifier
 # TRENING MODELU UCZENIA MASZYNOWEGO (SCIKIT-LEARN)
 @st.cache_resource
 def stworz_i_wytrenuj_model_ai() -> DecisionTreeClassifier:
-    """
-    Generuje przykładowe dane treningowe i uczy model Drzewa Decyzyjnego
-    klasyfikowania stanu sportowca na trzy komendy
-    """
     X_dane = []      # Lista na parametry wejściowe: [procent_HRR, BMI, czas_sesji]
     y_decyzje = []   # Lista na właściwe decyzje trenera (etykiety klas)
 
@@ -60,10 +56,6 @@ def stworz_i_wytrenuj_model_ai() -> DecisionTreeClassifier:
 
 
 class WirtualnySportowiec:
-    """
-    Model symulacyjny sportowca odwzorowujący reakcję układu krążenia,
-    kumulację zmęczenia oraz wydatek energetyczny w czasie rzeczywistym.
-    """
 
 
     
@@ -188,10 +180,6 @@ class WirtualnySportowiec:
 
 
 class AsystentAI:
-    """
-    Moduł decyzyjny wykorzystujący model uczenia maszynowego (scikit-learn)
-    do klasyfikacji danych telemetrycznych i generowania decyzji treningowych.
-    """
 
     
     def __init__(self, target_duration_min: int, bmi: float, hrr: float, tetno_spoczynkowe: float) -> None:
