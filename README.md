@@ -1,17 +1,17 @@
 # Wirtualny Asystent Trenera: projekt aplikacji do symulacji i monitorowania parametrów życiowych sportowca
-Projekt Inżynierski - WSB MERITO
+
+**Inżynierska praca projektowa – Uniwersytet WSB Merito Wrocław**  
+**Autor:** Wiktor Kubacki (2026)
 
 ## Opis projektu
-Aplikacja chmurowa symuluje parametry życiowe sportowca w czasie rzeczywistym, uwzględniając modele fizjologiczne (m.in. wzór Sally Edwards, rezerwa tętna Karvonena, czy wskaźnik TRIMP).
+Aplikacja webowa symulująca i monitorująca parametry życiowe sportowca w czasie rzeczywistym. System łączy modele fizjologiczne (wzór Sally Edwards, rezerwę tętna Karvonena, wskaźnik obciążenia treningowego TRIMP) z modułem uczenia maszynowego (`DecisionTreeClassifier`), który ocenia stan zawodnika i generuje rekomendacje treningowe.
 
+**Wykorzystane technologie:** Python, Streamlit, scikit-learn, Plotly, Pandas, NumPy.
 
-## Uruchomienie w wersji chmury obliczeniowej
-**[URUCHOM APLIKACJĘ W CHMURZE STREAMLIT](https://wirtualnyasystenttrenera.streamlit.app/)** 
-
-
+## Uruchomienie w wersji chmurowej
+[URUCHOM APLIKACJĘ W CHMURZE STREAMLIT](https://wirtualnyasystenttrenera.streamlit.app/)
 
 ## Uruchomienie lokalne
-1. Wejdź w link
-2. Zainstaluj wymagane biblioteki:
+1. Sklonuj repozytorium lub pobierz pliki projektu:
    ```bash
-   pip install -r requirements.txt
+   git clone [https://github.com/Qbaacky/NAZWA-TWOJEGO-REPOZYTORIUM.git](https://github.com/Qbaacky/NAZWA-TWOJEGO-REPOZYTORIUM.git)
