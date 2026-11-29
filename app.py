@@ -1,8 +1,8 @@
 """
-Tytuł pracy inżynierskiej: Wirtualny asystent trenera, projekt aplikacji do symulacji parametrów życiowych sportowca
+Tytuł pracy inżynierskiej: Wirtualny Asystent Trenera: projekt aplikacji do symulacji i monitorowania parametrów życiowych sportowca
 Autor: Wiktor Kubacki
 Uczelnia: WSB Merito
-Opis: Moduł symulacji telemetrii wysiłkowej oparty na modelach fizjologicznych oraz klasyfikatorze ML
+Opis: Moduł symulacji telemetrii wysiłkowej oparty na modelach fizjologicznych oraz ML
 """
 
 import json
@@ -14,21 +14,26 @@ import streamlit as st
 from sklearn.tree import DecisionTreeClassifier
 
 
-# --- TRENING MODELU UCZENIA MASZYNOWEGO (SCIKIT-LEARN) ---
+
+
+
+# TRENING MODELU UCZENIA MASZYNOWEGO (SCIKIT-LEARN)
 @st.cache_resource
 def stworz_i_wytrenuj_model_ai() -> DecisionTreeClassifier:
     """
     Generuje przykładowe dane treningowe i uczy model Drzewa Decyzyjnego
-    klasyfikowania stanu sportowca na trzy komendy: ZWOLNIJ, PRZYSPIESZ, UTRZYMAJ TEMPO.
+    klasyfikowania stanu sportowca na trzy komendy
     """
     X_dane = []      # Lista na parametry wejściowe: [procent_HRR, BMI, czas_sesji]
     y_decyzje = []   # Lista na właściwe decyzje trenera (etykiety klas)
 
+    
     for _ in range(1500):
         losowe_hrr = random.uniform(0.30, 1.00)
         losowe_bmi = random.uniform(18.0, 35.0)
         losowy_czas = random.randint(5, 120)
 
+        
         if losowe_bmi >= 28.0:
             dolny_prog, gorny_prog = 0.60, 0.80
         elif losowy_czas <= 20:
@@ -36,6 +41,7 @@ def stworz_i_wytrenuj_model_ai() -> DecisionTreeClassifier:
         else:
             dolny_prog, gorny_prog = 0.60, 0.75
 
+        
         if losowe_hrr > gorny_prog:
             decyzja = "ZWOLNIJ"
         elif losowe_hrr < dolny_prog:
@@ -43,9 +49,11 @@ def stworz_i_wytrenuj_model_ai() -> DecisionTreeClassifier:
         else:
             decyzja = "UTRZYMAJ TEMPO"
 
+        
         X_dane.append([losowe_hrr, losowe_bmi, losowy_czas])
         y_decyzje.append(decyzja)
 
+    
     model = DecisionTreeClassifier(max_depth=5, random_state=42)
     model.fit(X_dane, y_decyzje)
     return model
@@ -57,6 +65,8 @@ class WirtualnySportowiec:
     kumulację zmęczenia oraz wydatek energetyczny w czasie rzeczywistym.
     """
 
+
+    
     def __init__(self, wiek: int, waga: float, wzrost: float, plec: str, tetno_spoczynkowe: float) -> None:
         self.czas_treningu_s: int = 0
         self.czas_calkowity_s: int = 0
@@ -66,12 +76,16 @@ class WirtualnySportowiec:
 
         self.aktualizuj_parametry(wiek, waga, wzrost, plec, tetno_spoczynkowe)
 
+
+        
         # Stochastyczne cechy osobnicze (losowane dla unikalności sesji treningowej)
         self.dynamika_wzrostu: float = random.uniform(0.7, 1.3) * (1.0 + self.kondycja)
         self.dynamika_spadku: float = random.uniform(0.7, 1.3) * (2.0 - self.kondycja)
         self.niestabilnosc_tempa: float = random.uniform(0.4, 1.8)
         self.trend_szumu: float = random.uniform(-1.0, 1.0)
 
+
+    
     def aktualizuj_parametry(self, wiek: int, waga: float, wzrost: float, plec: str, tetno_spoczynkowe: float) -> None:
         """Dynamiczna aktualizacja parametrów biometrycznych zawodnika w locie."""
         self.wiek = wiek
@@ -80,6 +94,8 @@ class WirtualnySportowiec:
         self.plec = plec
         self.tetno_spoczynkowe = float(tetno_spoczynkowe)
 
+
+        
         # Wyznaczenie tętna maksymalnego wg Sally Edwards
         if plec == "Mężczyzna":
             self.max_tetno = 214 - (0.8 * wiek) - (0.11 * waga)
@@ -95,14 +111,18 @@ class WirtualnySportowiec:
         wspolczynnik_kondycji = (self.tetno_spoczynkowe - 40.0) / 40.0
         self.kondycja = max(0.0, min(1.0, wspolczynnik_kondycji))
 
+
+    
     def aktualizuj_stan(self, poziom_wysilku: int, tryb_pauzy: bool = False) -> int:
         """Wylicza kolejny krok czasowy (takt 1 sekundy) stanu fizjologicznego."""
         self.czas_calkowity_s += 1
         if not tryb_pauzy:
             self.czas_treningu_s += 1
 
+        
         if tryb_pauzy:
             docelowe_hr = self.tetno_spoczynkowe
+            
         else:
             if poziom_wysilku == 0:
                 docelowe_hr = self.tetno_spoczynkowe
@@ -117,24 +137,29 @@ class WirtualnySportowiec:
 
         roznica = docelowe_hr - self.aktualne_tetno
 
+        
         if roznica > 0:
             wspolczynnik_adaptacji = 0.06 * self.dynamika_wzrostu
         else:
             wspolczynnik_adaptacji = 0.008 * self.dynamika_spadku
 
+        
         mnoznik_zmeczenia = 1.0 + (self.kondycja * 0.5)
         if self.bmi > 25.0:
             mnoznik_zmeczenia += 0.3
 
+        
         if poziom_wysilku >= 3 and not tryb_pauzy:
             self.zmeczenie_kumulatywne += 0.04 * mnoznik_zmeczenia
         elif poziom_wysilku <= 1 or tryb_pauzy:
             if self.zmeczenie_kumulatywne > 0:
                 self.zmeczenie_kumulatywne -= 0.02 / mnoznik_zmeczenia
 
+        
         self.trend_szumu = (self.trend_szumu * 0.85) + (random.uniform(-1.0, 1.0) * self.niestabilnosc_tempa)
         przyrost = roznica * wspolczynnik_adaptacji
 
+        
         if tryb_pauzy:
             wspolczynnik_pauzy = 0.008 * self.dynamika_spadku
             self.aktualne_tetno += (docelowe_hr - self.aktualne_tetno) * wspolczynnik_pauzy + (self.trend_szumu * 0.2)
@@ -142,11 +167,13 @@ class WirtualnySportowiec:
             wplyw_dryfu = (self.zmeczenie_kumulatywne * 0.04 * (self.niestabilnosc_tempa * 0.8)) if poziom_wysilku > 0 else 0
             self.aktualne_tetno += przyrost + self.trend_szumu + wplyw_dryfu
 
+        
         if self.aktualne_tetno > self.max_tetno:
             self.aktualne_tetno = self.max_tetno
         if self.aktualne_tetno < self.tetno_spoczynkowe:
             self.aktualne_tetno = self.tetno_spoczynkowe
 
+        
         hr = self.aktualne_tetno
         if self.plec == "Mężczyzna":
             kcal_per_min = (-55.0969 + (0.6309 * hr) + (0.09017 * self.waga * 2.204) + (0.2017 * self.wiek)) / 4.184
@@ -157,22 +184,29 @@ class WirtualnySportowiec:
         return int(self.aktualne_tetno)
 
 
+
+
+
 class AsystentAI:
     """
     Moduł decyzyjny wykorzystujący model uczenia maszynowego (scikit-learn)
     do klasyfikacji danych telemetrycznych i generowania decyzji treningowych.
     """
 
+    
     def __init__(self, target_duration_min: int, bmi: float, hrr: float, tetno_spoczynkowe: float) -> None:
         self.model_ml = stworz_i_wytrenuj_model_ai()
         self.aktualizuj_parametry(target_duration_min, bmi, hrr, tetno_spoczynkowe)
 
+    
     def aktualizuj_parametry(self, target_duration_min: int, bmi: float, hrr: float, tetno_spoczynkowe: float) -> None:
         self.target_duration = target_duration_min
         self.bmi = bmi
         self.hrr = hrr
         self.tetno_spoczynkowe = tetno_spoczynkowe
 
+
+    
     def generuj_rekomendacje(self, hr: float, elapsed_s: int, tryb_pauzy: bool = False) -> Tuple[str, str, str]:
         """Zwraca krotkę: (komenda_glowna, opis_kontekstu, kolor_statusu)."""
         if tryb_pauzy:
@@ -181,9 +215,12 @@ class AsystentAI:
         elapsed_min = elapsed_s / 60.0
         progress = (elapsed_min / self.target_duration) * 100
 
+        
         if progress > 100:
             return "CZAS PLANOWY OSIĄGNIĘTY", "Zakończ sesję lub przejdź do spokojnego marszu schładzającego.", "#38bdf8"
 
+
+        
         if self.bmi >= 28.0:
             kontekst = "Profil: Ochrona stawów (BMI >= 28,0) | Strefa docelowa: 60-80% HRR"
         elif self.target_duration <= 20:
@@ -191,6 +228,7 @@ class AsystentAI:
         else:
             kontekst = "Profil: Trening wytrzymałościowy | Strefa docelowa: 60-75% HRR"
 
+        
         aktualne_hrr = (hr - self.tetno_spoczynkowe) / self.hrr if self.hrr > 0 else 0.0
         biezace_dane = [[aktualne_hrr, self.bmi, self.target_duration]]
         decyzja_ai = self.model_ml.predict(biezace_dane)[0]
@@ -203,7 +241,10 @@ class AsystentAI:
             return "UTRZYMAJ TEMPO", f"Parametry krążeniowe w optymalnym oknie. {kontekst}", "#10b981"
 
 
-# --- KONFIGURACJA STRONY I STYLÓW INTERFEJSU ---
+
+
+# KONFIGURACJA STRONY I STYLÓW INTERFEJSU HTML + CSS
+
 st.set_page_config(layout="wide", page_title="Wirtualny Asystent Trenera - Symulator")
 
 st.markdown("""
@@ -261,6 +302,10 @@ st.markdown("""
     </style>
 """, unsafe_allow_html=True)
 
+
+
+
+
 # Inicjalizacja stanu sesji
 if 'live' not in st.session_state: st.session_state.live = False
 if 'pauza' not in st.session_state: st.session_state.pauza = False
@@ -270,6 +315,7 @@ if 'hist_hr' not in st.session_state: st.session_state.hist_hr = []
 if 'hist_t' not in st.session_state: st.session_state.hist_t = []
 if 'ostatni_import' not in st.session_state: st.session_state.ostatni_import = None
 
+
 # Domyślne wartości profilu zawodnika w pamięci sesji
 if 'cfg_plec' not in st.session_state: st.session_state.cfg_plec = "Mężczyzna"
 if 'cfg_wiek' not in st.session_state: st.session_state.cfg_wiek = 25
@@ -278,7 +324,9 @@ if 'cfg_wzrost' not in st.session_state: st.session_state.cfg_wzrost = 180.0
 if 'cfg_hr_rest' not in st.session_state: st.session_state.cfg_hr_rest = 55
 if 'cfg_plan_min' not in st.session_state: st.session_state.cfg_plan_min = 30
 
-# --- PANEL BOCZNY: IMPORT, PROFIL BIOMETRYCZNY I EKSPORT ---
+
+
+# PANEL BOCZNY: IMPORT, PROFIL BIOMETRYCZNY I EKSPORT
 st.sidebar.markdown("### Profil Zawodnika")
 
 with st.sidebar.expander("Wczytaj profil z pliku (.json)"):
@@ -309,6 +357,9 @@ wzrost = st.sidebar.number_input("Wzrost (cm)", min_value=100.0, max_value=250.0
 hr_rest = st.sidebar.number_input("Tętno spoczynkowe (BPM)", min_value=35, max_value=110, step=1, key="cfg_hr_rest")
 plan_min = st.sidebar.slider("Planowany czas sesji (min)", min_value=5, max_value=120, key="cfg_plan_min")
 
+
+
+
 # Instancjonowanie obiektów
 if 'sportowiec' not in st.session_state:
     st.session_state.sportowiec = WirtualnySportowiec(wiek, waga, wzrost, plec, hr_rest)
@@ -332,7 +383,10 @@ st.sidebar.write(f"**Tętno maksymalne:** {s.max_tetno} BPM")
 st.sidebar.write(f"**Rezerwa tętna (HRR):** {int(s.hrr)} BPM")
 st.sidebar.write(f"**Wskaźnik BMI:** {s.bmi:.1f} kg/m²")
 
-# Przygotowanie pliku JSON do eksportu aktualnego profilu
+
+
+
+# Przygotowanie pliku JSON do eksportu profilu
 profil_do_zapisu = json.dumps(
     {
         "plec": plec,
@@ -353,7 +407,9 @@ st.sidebar.download_button(
     use_container_width=True
 )
 
-# --- AKTUALIZACJA KROKU SYMULACJI ---
+
+
+# Aktualizacja kroku symul
 if st.session_state.live:
     hr_now = s.aktualizuj_stan(st.session_state.poziom_wysilku, tryb_pauzy=st.session_state.pauza)
     st.session_state.hist_hr.append(hr_now)
@@ -366,7 +422,10 @@ max_hr_achieved = max(st.session_state.hist_hr) if st.session_state.hist_hr else
 trimp = int((s.czas_treningu_s / 60) * (avg_hr / s.max_tetno) * 1.5) if s.max_tetno > 0 else 0
 procent_hrr_now = max(0, int(((hr_now - s.tetno_spoczynkowe) / s.hrr) * 100)) if s.hrr > 0 else 0
 
-# --- NAGŁÓWEK GŁÓWNY I KOLOROWY PASEK POSTĘPU ---
+
+
+
+# Nagłówek główny i kolorowy pasek postępu
 head_left, head_right = st.columns([3, 1])
 with head_left:
     st.markdown("## Wirtualny Asystent Trenera")
@@ -383,12 +442,13 @@ with head_right:
 
 procent_treningu = min(100.0, (s.czas_treningu_s / (plan_min * 60)) * 100) if plan_min > 0 else 0.0
 
+
 if st.session_state.sesja_zakonczona:
-    kolor_paska = "#ef4444"   # Czerwony po kliknięciu STOP
+    kolor_paska = "#ef4444"   # Czerwony po STOP
 elif st.session_state.pauza:
     kolor_paska = "#facc15"   # Żółty podczas PAUZY
 else:
-    kolor_paska = "#00e5ff"   # Cyjan podczas pracy / gotowości
+    kolor_paska = "#00e5ff"   # Cyjan podczas pracy/gotowości
 
 st.markdown(f"""
     <div style="width: 100%; background-color: #1f2228; border-radius: 6px; height: 10px; overflow: hidden; margin-bottom: 6px;">
@@ -399,11 +459,12 @@ st.markdown(f"""
     </div>
 """, unsafe_allow_html=True)
 
-# --- GŁÓWNY UKŁAD DWUKOLUMNOWY ---
+# Główny układ dwukolumnowy
 col_wykres, col_kokpit = st.columns([2.2, 1.0], gap="large")
 
+
 with col_kokpit:
-    # 1. Karta bieżącego tętna
+    # 1 Karta bieżącego tętna
     st.markdown(f"""
         <div class="hr-card">
             <div class="hr-label">Aktualna częstość skurczów serca</div>
@@ -412,7 +473,8 @@ with col_kokpit:
         </div>
     """, unsafe_allow_html=True)
 
-    # 2. Karta decyzji modelu scikit-learn
+    
+    # 2 Karta decyzji modelu scikit-learn
     if st.session_state.live:
         komenda, opis_ml, kolor_ramki = ai.generuj_rekomendacje(hr_now, s.czas_treningu_s, tryb_pauzy=st.session_state.pauza)
     else:
@@ -428,7 +490,8 @@ with col_kokpit:
         </div>
     """, unsafe_allow_html=True)
 
-    # 3. Panel sterowania sesją i interwencji trenerskiej
+    
+    # 3 Panel sterowania sesją i interwencji trenerskiej
     with st.container(border=True):
         st.markdown("**Sterowanie sesją**")
         c_start, c_pauza, c_stop = st.columns(3)
@@ -444,6 +507,7 @@ with col_kokpit:
             st.session_state.asystent = AsystentAI(plan_min, s_obj.bmi, s_obj.hrr, s_obj.tetno_spoczynkowe)
             st.rerun()
 
+        
         etykieta_pauza = "WZNÓW" if st.session_state.pauza else "PAUZA"
         if c_pauza.button(etykieta_pauza, use_container_width=True):
             if st.session_state.live:
@@ -457,6 +521,7 @@ with col_kokpit:
                 st.session_state.sesja_zakonczona = True
                 st.rerun()
 
+        
         if st.session_state.sesja_zakonczona or len(st.session_state.hist_hr) > 0:
             if st.button("Resetuj sesję", use_container_width=True):
                 st.session_state.live = False
@@ -483,7 +548,8 @@ with col_kokpit:
             etykiety_wysilku = ["0: Spoczynek", "1: Lekki trucht", "2: Bieg optymalny", "3: Mocny bieg", "4: Maksymalny sprint"]
             st.caption(f"Zadany poziom: **{etykiety_wysilku[st.session_state.poziom_wysilku]}**")
 
-    # 4. Siatka 2x2 statystyk pomocniczych
+    
+    # 4. Siatka 2x2 statystyk pomocnmiczych
     with st.container(border=True):
         r1c1, r1c2 = st.columns(2)
         r1c1.metric("Tętno średnie", f"{avg_hr} BPM")
@@ -494,12 +560,13 @@ with col_kokpit:
         r2c2.metric("Zmęczenie kumul.", f"{s.zmeczenie_kumulatywne:.2f}")
 
 with col_wykres:
-    # --- WIZUALIZACJA PLOTLY ---
+    # Wizu PLOTLY
     fig = go.Figure()
     teksty_etykiet = [""] * len(st.session_state.hist_hr)
     if teksty_etykiet:
         teksty_etykiet[-1] = f"  {hr_now} BPM"
 
+    
     fig.add_trace(go.Scatter(
         x=st.session_state.hist_t,
         y=st.session_state.hist_hr,
@@ -513,6 +580,7 @@ with col_wykres:
         hovertemplate="<b>Czas:</b> %{x}<br><b>Tętno:</b> %{y}<extra></extra>"
     ))
 
+    
     # Wyznaczanie stref Karvonena
     k_50 = (s.hrr * 0.50) + s.tetno_spoczynkowe
     k_60 = (s.hrr * 0.60) + s.tetno_spoczynkowe
@@ -528,6 +596,7 @@ with col_wykres:
         (k_90, s.max_tetno, "Strefa 5 (90-100% HRR): Maksymalna / VO2 Max", "#dc2626")
     ]
 
+    
     for low, high, label, color in zones:
         if high > low:
             fig.add_hrect(
@@ -548,6 +617,7 @@ with col_wykres:
             layer="below"
         )
 
+    
     fig.update_layout(
         height=540,
         margin=dict(l=60, r=85, t=20, b=50),
@@ -578,9 +648,10 @@ with col_wykres:
         )
     )
 
+    
     st.plotly_chart(fig, use_container_width=True, config={'displayModeBar': False})
 
-    # --- KOMPAKTOWA ARCHIWIZACJA I EKSPORT RAPORTU PO ZAKOŃCZENIU SESJI ---
+    # Archiwizacja i export raportu HTML
     if st.session_state.sesja_zakonczona:
         exp_col, _ = st.columns([1.15, 1.05])
         with exp_col:
@@ -591,6 +662,7 @@ with col_wykres:
                     nazwa_treningu = f_col1.text_input("Nazwa pliku raportu:", value="Raport_Treningowy", label_visibility="collapsed")
                     zatwierdzono = f_col2.form_submit_button("Generuj raport HTML", use_container_width=True)
 
+                
                 if zatwierdzono:
                     czysta_nazwa = nazwa_treningu.strip().replace(" ", "_") or "Raport_Treningowy"
                     plik_nazwa = f"{czysta_nazwa}.html"
